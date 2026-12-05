@@ -68,7 +68,7 @@ final class WP_Usefull_Blocks_Trp_Bridge {
 			self::CATEGORY . '/trp-strings',
 			array(
 				'label'               => __( 'List TranslatePress strings', 'wp-usefull-blocks' ),
-				'description'         => __( 'Lists TranslatePress regular strings (original, translation, status 0 = untranslated, 1 = machine, 2 = human, 3 = similar) of one post, or of the whole site (post_id 0, e.g. menus and widgets). A string only exists after the page was viewed once in the target language. Paged with offset/limit (max 300).', 'wp-usefull-blocks' ),
+				'description'         => __( 'Lists TranslatePress regular strings (original, translation, status 0 = untranslated, 1 = machine, 2 = human, 3 = similar) of one post, or of the whole site (post_id 0, e.g. menus and widgets). A string only exists after the page was viewed once in the target language. Paged with offset/limit (max 300). Filter with search (part of the original), originals (exact originals) and max_length (skip long texts such as excerpts); any_post searches all strings regardless of post_id.', 'wp-usefull-blocks' ),
 				'category'            => self::CATEGORY,
 				'input_schema'        => array(
 					'type'                 => 'object',
@@ -84,6 +84,23 @@ final class WP_Usefull_Blocks_Trp_Bridge {
 						'untranslated' => array(
 							'type'        => 'boolean',
 							'description' => 'Only strings without a human translation (status 0, 1 or 3). Default true.',
+						),
+						'search'       => array(
+							'type'        => 'string',
+							'description' => 'Only strings whose original contains this text (case-insensitive).',
+						),
+						'originals'    => array(
+							'type'        => 'array',
+							'items'       => array( 'type' => 'string' ),
+							'description' => 'Only strings whose original is exactly one of these (max 300), HTML entities as stored.',
+						),
+						'max_length'   => array(
+							'type'        => 'integer',
+							'description' => 'Only originals with at most this many characters.',
+						),
+						'any_post'     => array(
+							'type'        => 'boolean',
+							'description' => 'Ignore post_id and search all strings. Default false.',
 						),
 						'offset'       => array( 'type' => 'integer' ),
 						'limit'        => array( 'type' => 'integer' ),
@@ -240,7 +257,23 @@ final class WP_Usefull_Blocks_Trp_Bridge {
 		if ( $open ) {
 			$where .= ' AND d.status <> ' . self::HUMAN;
 		}
-		if ( $post_id > 0 ) {
+		$search    = trim( (string) ( $input['search'] ?? '' ) );
+		$originals = array_slice( array_values( array_filter( array_map( 'strval', (array) ( $input['originals'] ?? array() ) ), 'strlen' ) ), 0, self::MAX_ROWS );
+		$max_len   = (int) ( $input['max_length'] ?? 0 );
+		if ( '' !== $search ) {
+			$where .= $wpdb->prepare( ' AND d.original LIKE %s', '%' . $wpdb->esc_like( $search ) . '%' );
+		}
+		if ( $originals ) {
+			$in     = $wpdb->prepare( implode( ', ', array_fill( 0, count( $originals ), '%s' ) ), $originals ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- placeholders only.
+			$where .= " AND d.original IN ( {$in} )";
+		}
+		if ( $max_len > 0 ) {
+			$where .= $wpdb->prepare( ' AND CHAR_LENGTH( d.original ) <= %d', $max_len );
+		}
+
+		if ( ! empty( $input['any_post'] ) ) {
+			// No post filter.
+		} elseif ( $post_id > 0 ) {
 			$where .= $wpdb->prepare( " AND d.original_id IN ( SELECT original_id FROM `{$meta}` WHERE meta_key = %s AND meta_value = %s )", self::META_KEY, (string) $post_id );
 		} else {
 			$where .= $wpdb->prepare( " AND d.original_id NOT IN ( SELECT original_id FROM `{$meta}` WHERE meta_key = %s )", self::META_KEY );
@@ -249,7 +282,7 @@ final class WP_Usefull_Blocks_Trp_Bridge {
 		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table names come from TranslatePress, values are prepared above.
 		$total = (int) $wpdb->get_var( "SELECT COUNT(*) FROM `{$table}` d WHERE {$where}" );
 		$rows  = $wpdb->get_results(
-			$wpdb->prepare( "SELECT d.id, d.original, d.translated, d.status, d.block_type FROM `{$table}` d WHERE {$where} ORDER BY d.id LIMIT %d OFFSET %d", $limit, $offset ),
+			"SELECT d.id, d.original, d.translated, d.status, d.block_type FROM `{$table}` d WHERE {$where} ORDER BY d.id LIMIT {$limit} OFFSET {$offset}",
 			ARRAY_A
 		);
 		// phpcs:enable
