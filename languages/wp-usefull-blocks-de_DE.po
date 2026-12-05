@@ -897,3 +897,11 @@ msgid ""
 msgstr ""
 "Jede Seite der Verwaltung zeigt im Fuß, was sie auf dem Server gebraucht "
 "hat: Sekunden, Datenbankabfragen und Speicher."
+
+msgctxt "block title"
+msgid "UB eBay Offers"
+msgstr "UB eBay-Angebote"
+
+msgctxt "block description"
+msgid "Links to eBay listings; listings that ended or sold out are hidden automatically, the whole box when none is left."
+msgstr "Links auf eBay-Angebote; beendete oder ausverkaufte Angebote werden automatisch ausgeblendet, der ganze Kasten, wenn keins mehr übrig ist."

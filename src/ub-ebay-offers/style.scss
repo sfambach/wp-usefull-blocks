@@ -1,0 +1,33 @@
+/**
+ * UB eBay Offers: a small notice box with listing links.
+ */
+
+.wp-block-wp-usefull-blocks-ub-ebay-offers {
+	--ub-ebay-accent: #0f766e;
+
+	margin: 1rem 0;
+	padding: 0.9rem 1rem;
+	border: 1px solid color-mix(in srgb, var(--ub-ebay-accent) 35%, transparent);
+	border-left: 4px solid var(--ub-ebay-accent);
+	border-radius: 4px;
+	background: color-mix(in srgb, var(--ub-ebay-accent) 10%, transparent);
+
+	&[hidden],
+	.ub-ebay-offers__item[hidden] {
+		display: none;
+	}
+
+	.ub-ebay-offers__heading {
+		margin: 0 0 0.35rem;
+		font-weight: 700;
+	}
+
+	.ub-ebay-offers__text {
+		margin: 0 0 0.35rem;
+	}
+
+	.ub-ebay-offers__list {
+		margin: 0;
+		padding-left: 1.2rem;
+	}
+}

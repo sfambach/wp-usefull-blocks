@@ -10,14 +10,20 @@
 			return;
 		}
 
-		document.querySelectorAll( '.ub-inline-notice' ).forEach( ( el ) => el.remove() );
+		document
+			.querySelectorAll( '.ub-inline-notice' )
+			.forEach( ( el ) => el.remove() );
 
 		const notice = document.createElement( 'div' );
-		notice.className = 'notice notice-' + type + ' is-dismissible ub-inline-notice';
+		notice.className =
+			'notice notice-' + type + ' is-dismissible ub-inline-notice';
 		const p = document.createElement( 'p' );
 		p.textContent = message;
 		notice.appendChild( p );
-		wrap.insertBefore( notice, wrap.querySelector( 'h1' )?.nextElementSibling || wrap.firstChild );
+		wrap.insertBefore(
+			notice,
+			wrap.querySelector( 'h1' )?.nextElementSibling || wrap.firstChild
+		);
 	}
 
 	function setBusy( form, busy ) {
@@ -65,7 +71,9 @@
 	}
 
 	function getRowNewUrl( row ) {
-		const field = row ? row.querySelector( 'textarea[name="new_url"]' ) : null;
+		const field = row
+			? row.querySelector( 'textarea[name="new_url"]' )
+			: null;
 		return field && field.value ? field.value.trim() : '';
 	}
 
@@ -73,7 +81,9 @@
 		if ( ! row || ! url ) {
 			return;
 		}
-		const input = row.querySelector( '.ub-broken-links-recheck input[name="url"]' );
+		const input = row.querySelector(
+			'.ub-broken-links-recheck input[name="url"]'
+		);
 		if ( input ) {
 			input.value = url;
 		}
@@ -96,7 +106,9 @@
 
 	async function submitReplace( form ) {
 		const row = form.closest( 'tr' );
-		const statusCell = row ? row.querySelector( '.ub-status-summary' ) : null;
+		const statusCell = row
+			? row.querySelector( '.ub-status-summary' )
+			: null;
 		const action = window.wpUsefullBlocksBrokenLinks?.replaceAction;
 
 		const data = new FormData( form );
@@ -141,7 +153,8 @@
 		} catch ( err ) {
 			showNotice(
 				'error',
-				window.wpUsefullBlocksBrokenLinks?.i18n?.error || 'Something went wrong.'
+				window.wpUsefullBlocksBrokenLinks?.i18n?.error ||
+					'Something went wrong.'
 			);
 		} finally {
 			setBusy( form, false );
@@ -150,10 +163,13 @@
 
 	async function submitRecheck( form ) {
 		const row = form.closest( 'tr' );
-		const statusCell = row ? row.querySelector( '.ub-status-summary' ) : null;
+		const statusCell = row
+			? row.querySelector( '.ub-status-summary' )
+			: null;
 		const action = window.wpUsefullBlocksBrokenLinks?.recheckAction;
 		const newUrl = getRowNewUrl( row );
-		const fallbackUrl = form.querySelector( 'input[name="url"]' )?.value || '';
+		const fallbackUrl =
+			form.querySelector( 'input[name="url"]' )?.value || '';
 		const checkUrl = newUrl || fallbackUrl;
 		const indexUrl = row?.dataset?.ubUrl || fallbackUrl || checkUrl;
 
@@ -202,7 +218,8 @@
 		} catch ( err ) {
 			showNotice(
 				'error',
-				window.wpUsefullBlocksBrokenLinks?.i18n?.error || 'Something went wrong.'
+				window.wpUsefullBlocksBrokenLinks?.i18n?.error ||
+					'Something went wrong.'
 			);
 		} finally {
 			setBusy( form, false );
@@ -246,4 +263,4 @@
 			submitRecheck( form );
 		}
 	} );
-}() );
+} )();
