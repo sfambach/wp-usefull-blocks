@@ -93,7 +93,6 @@
 }
 
 @keyframes ub-recheck-spin {
-
 	to {
 		transform: rotate(360deg);
 	}
