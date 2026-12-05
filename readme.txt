@@ -2,7 +2,7 @@
 Contributors:      sfambach
 Tags:              block
 Tested up to:      6.8
-Stable tag:        0.12.0
+Stable tag:        0.12.1
 License:           GPL-2.0-or-later
 License URI:       https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -97,6 +97,9 @@ directory take precedence. For example, `/assets/screenshot-1.png` would win ove
 2. This is the second screen shot
 
 == Changelog ==
+
+= 0.12.1 =
+* `usefull-blocks/trp-strings`: new filters `search` (part of the original), `originals` (exact originals), `max_length` and `any_post`, so menu, widget and category texts can be found without paging through all site strings.
 
 = 0.12.0 =
 * New block "UB eBay Offers": a small box with links to eBay listings. Listings that ended or sold out are hidden automatically (status from the Taxmod eBay module via the filter `wp_usefull_blocks_ebay_item_status`), the whole box when none is left. Works behind the page cache: a small script asks `/wp-usefull-blocks/v1/ebay-status`.
