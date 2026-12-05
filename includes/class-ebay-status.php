@@ -83,7 +83,7 @@ final class WP_Usefull_Blocks_Ebay_Status {
 			return '';
 		}
 
-		set_transient( self::CACHE . $item_id, $status, 'ended' === $status ? WEEK_IN_SECONDS : HOUR_IN_SECONDS );
+		set_transient( self::CACHE . $item_id, $status, 'ended' === $status ? DAY_IN_SECONDS : HOUR_IN_SECONDS );
 
 		return $status;
 	}
