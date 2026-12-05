@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       WP Usefull Blocks
  * Description:       Some useful blocks for the WordPress Gutenberg editor.
- * Version:           0.10.5
+ * Version:           0.11.0
  * Requires at least: 6.8
  * Requires PHP:      8.1
  * Author:            Stefan Fambach (SteFam), Claude (Anthropic AI)
@@ -20,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit; // Exit if accessed directly.
 }
 
-define( 'WP_USEFULL_BLOCKS_VERSION', '0.10.5' );
+define( 'WP_USEFULL_BLOCKS_VERSION', '0.11.0' );
 define( 'WP_USEFULL_BLOCKS_PATH', plugin_dir_path( __FILE__ ) );
 define( 'WP_USEFULL_BLOCKS_URL', plugin_dir_url( __FILE__ ) );
 
@@ -43,6 +43,7 @@ require_once WP_USEFULL_BLOCKS_PATH . 'includes/class-admin-page-time.php';
 require_once WP_USEFULL_BLOCKS_PATH . 'includes/class-link-scanner.php';
 require_once WP_USEFULL_BLOCKS_PATH . 'includes/class-url-replacer.php';
 require_once WP_USEFULL_BLOCKS_PATH . 'includes/class-rest.php';
+require_once WP_USEFULL_BLOCKS_PATH . 'includes/class-trp-bridge.php';
 require_once WP_USEFULL_BLOCKS_PATH . 'includes/Admin/class-broken-links-page.php';
 require_once WP_USEFULL_BLOCKS_PATH . 'includes/Admin/class-menu.php';
 
