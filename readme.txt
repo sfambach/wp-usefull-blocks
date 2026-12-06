@@ -2,7 +2,7 @@
 Contributors:      sfambach
 Tags:              block
 Tested up to:      6.8
-Stable tag:        0.12.1
+Stable tag:        0.13.0
 License:           GPL-2.0-or-later
 License URI:       https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -97,6 +97,9 @@ directory take precedence. For example, `/assets/screenshot-1.png` would win ove
 2. This is the second screen shot
 
 == Changelog ==
+
+= 0.13.0 =
+* New "Shop notice" (Useful → Settings): a box under every post with a link to your items for sale (e.g. your eBay seller list). Off by default; text, link and categories are adjustable. Posts with a "UB eBay Offers" block show that block instead.
 
 = 0.12.1 =
 * `usefull-blocks/trp-strings`: new filters `search` (part of the original), `originals` (exact originals), `max_length` and `any_post`, so menu, widget and category texts can be found without paging through all site strings.

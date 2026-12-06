@@ -1,0 +1,23 @@
+/* Shop notice under posts (same look as UB eBay Offers). */
+.ub-shop-notice {
+	--ub-shop-accent: #0f766e;
+
+	margin: 1.5rem 0 1rem;
+	padding: 0.9rem 1rem;
+	border: 1px solid color-mix(in srgb, var(--ub-shop-accent) 35%, transparent);
+	border-left: 4px solid var(--ub-shop-accent);
+	border-radius: 4px;
+	background: color-mix(in srgb, var(--ub-shop-accent) 10%, transparent);
+}
+
+.ub-shop-notice p {
+	margin: 0 0 0.35rem;
+}
+
+.ub-shop-notice .ub-shop-notice__heading {
+	font-weight: 700;
+}
+
+.ub-shop-notice .ub-shop-notice__link {
+	margin: 0;
+}
