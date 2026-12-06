@@ -905,3 +905,36 @@ msgstr "UB eBay-Angebote"
 msgctxt "block description"
 msgid "Links to eBay listings; listings that ended or sold out are hidden automatically, the whole box when none is left."
 msgstr "Links auf eBay-Angebote; beendete oder ausverkaufte Angebote werden automatisch ausgeblendet, der ganze Kasten, wenn keins mehr übrig ist."
+
+msgid "Boards, kits and retro hardware"
+msgstr "Platinen, Bausätze und Retro-Hardware"
+
+msgid "Spare boards, kits and tested retro hardware from my projects are for sale now and then, at honest prices."
+msgstr "Übrige Platinen, Bausätze und getestete Retro-Hardware aus meinen Projekten gebe ich ab und zu ab, zu ehrlichen Preisen."
+
+msgid "My current items on eBay"
+msgstr "Meine aktuellen Angebote bei eBay"
+
+msgid "Shop notice"
+msgstr "Shop-Hinweis"
+
+msgid "A box under every post that links to your items for sale. Posts with a \"UB eBay Offers\" block show that block instead."
+msgstr "Ein Kasten unter jedem Beitrag mit Link zu deinen Angeboten. Beiträge mit einem Block „UB eBay-Angebote“ zeigen stattdessen diesen Block."
+
+msgid "Show the box"
+msgstr "Kasten anzeigen"
+
+msgid "Heading"
+msgstr "Überschrift"
+
+msgid "Text"
+msgstr "Text"
+
+msgid "Link text"
+msgstr "Linktext"
+
+msgid "Only in categories"
+msgstr "Nur in Kategorien"
+
+msgid "Category IDs, separated by commas. Empty: all posts."
+msgstr "Kategorie-IDs, durch Komma getrennt. Leer: alle Beiträge."
