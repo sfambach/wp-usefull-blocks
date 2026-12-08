@@ -210,6 +210,11 @@ final class WP_Usefull_Blocks_Content_Links {
 
 		$parent->insertBefore( $wrapper, $anchor );
 
+		// Unpublished target: visitors get plain text instead of a link into a 404.
+		if ( WP_Usefull_Blocks_Url_Status::is_disabled_for_viewer( $status, $href ) ) {
+			$anchor = self::disable_anchor( $dom, $anchor );
+		}
+
 		$indicator = null;
 		if ( $show_status && class_exists( 'WP_Usefull_Blocks_Status_Render' ) ) {
 			$indicator = self::import_html(
@@ -227,6 +232,30 @@ final class WP_Usefull_Blocks_Content_Links {
 		if ( $show_status && 'after' === $position && $indicator instanceof DOMNode ) {
 			$wrapper->appendChild( $indicator );
 		}
+	}
+
+	/**
+	 * Replace an anchor with a non-clickable span that keeps its content.
+	 *
+	 * @param DOMDocument $dom    Document.
+	 * @param DOMElement  $anchor Anchor element (detached from its parent).
+	 * @return DOMElement
+	 */
+	private static function disable_anchor( DOMDocument $dom, DOMElement $anchor ): DOMElement {
+		$span = $dom->createElement( 'span' );
+		$span->setAttribute( 'class', trim( $anchor->getAttribute( 'class' ) . ' is-disabled' ) );
+		$span->setAttribute( 'title', __( 'Not published yet', 'wp-usefull-blocks' ) );
+		$span->setAttribute( 'aria-disabled', 'true' );
+
+		while ( $anchor->firstChild ) {
+			$span->appendChild( $anchor->firstChild );
+		}
+
+		if ( $anchor->parentNode ) {
+			$anchor->parentNode->removeChild( $anchor );
+		}
+
+		return $span;
 	}
 
 	/**

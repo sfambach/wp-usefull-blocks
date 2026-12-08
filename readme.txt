@@ -2,7 +2,7 @@
 Contributors:      sfambach
 Tags:              block
 Tested up to:      6.8
-Stable tag:        0.13.1
+Stable tag:        0.13.2
 License:           GPL-2.0-or-later
 License URI:       https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -97,6 +97,9 @@ directory take precedence. For example, `/assets/screenshot-1.png` would win ove
 2. This is the second screen shot
 
 == Changelog ==
+
+= 0.13.2 =
+* Links to unpublished internal content are no longer clickable for visitors (grey text, tooltip "Not published yet"). Logged-in users who may read the target keep a working link.
 
 = 0.13.1 =
 * Link traffic light: internal links to drafts or private posts now show a grey dot with the tooltip "Not published yet" and are no longer struck through. They turn green as soon as the target is published.

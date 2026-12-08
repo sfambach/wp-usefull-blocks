@@ -109,6 +109,24 @@ final class WP_Usefull_Blocks_Url_Status {
 	}
 
 	/**
+	 * Whether the current visitor must not follow a link to unpublished internal content.
+	 *
+	 * Logged-in users who may read the target (e.g. editors) keep a working link.
+	 *
+	 * @param string $status Resolved status.
+	 * @param string $url    URL.
+	 */
+	public static function is_disabled_for_viewer( string $status, string $url ): bool {
+		if ( self::STATUS_UNPUBLISHED !== $status ) {
+			return false;
+		}
+
+		$post_id = url_to_postid( self::normalize_url( $url ) );
+
+		return ! ( $post_id > 0 && current_user_can( 'read_post', $post_id ) );
+	}
+
+	/**
 	 * Transient key for a URL.
 	 *
 	 * @param string $url URL.
