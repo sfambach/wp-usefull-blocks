@@ -121,7 +121,7 @@ final class WP_Usefull_Blocks_Broken_Links_Page {
 			<?php elseif ( 'replaced' === $notice ) : ?>
 				<?php
 				$new_status = isset( $_GET['ub_status'] ) ? sanitize_key( (string) wp_unslash( $_GET['ub_status'] ) ) : 'unknown'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-				if ( ! in_array( $new_status, array( 'ok', 'broken', 'unknown' ), true ) ) {
+				if ( ! in_array( $new_status, WP_Usefull_Blocks_Url_Status::STATUSES, true ) ) {
 					$new_status = 'unknown';
 				}
 				$ampel         = class_exists( 'WP_Usefull_Blocks_Status_Render' )
@@ -131,6 +131,7 @@ final class WP_Usefull_Blocks_Broken_Links_Page {
 					'ok'      => __( 'OK', 'wp-usefull-blocks' ),
 					'broken'  => __( 'Broken', 'wp-usefull-blocks' ),
 					'unknown' => __( 'Unknown', 'wp-usefull-blocks' ),
+					'unpublished' => __( 'Not published yet', 'wp-usefull-blocks' ),
 				);
 				$notice_class  = ( 'ok' === $new_status ) ? 'notice-success' : 'notice-warning';
 				?>
@@ -388,7 +389,7 @@ final class WP_Usefull_Blocks_Broken_Links_Page {
 		WP_Usefull_Blocks_Link_Scanner::replace_url_entry( $old_url, $new_url, $check );
 
 		$new_status = sanitize_key( (string) ( $check['status'] ?? 'unknown' ) );
-		if ( ! in_array( $new_status, array( 'ok', 'broken', 'unknown' ), true ) ) {
+		if ( ! in_array( $new_status, WP_Usefull_Blocks_Url_Status::STATUSES, true ) ) {
 			$new_status = 'unknown';
 		}
 

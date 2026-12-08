@@ -19,13 +19,13 @@ final class WP_Usefull_Blocks_Status_Render {
 	/**
 	 * Render a traffic-light status span.
 	 *
-	 * @param string $status ok|broken|unknown.
+	 * @param string $status ok|broken|unknown|unpublished.
 	 * @return string HTML
 	 */
 	public static function indicator( string $status ): string {
 		$status = sanitize_key( $status );
 
-		if ( ! in_array( $status, array( 'ok', 'broken', 'unknown' ), true ) ) {
+		if ( ! in_array( $status, array( 'ok', 'broken', 'unknown', 'unpublished' ), true ) ) {
 			$status = 'unknown';
 		}
 
@@ -33,12 +33,14 @@ final class WP_Usefull_Blocks_Status_Render {
 			'ok'      => __( 'Link status: OK', 'wp-usefull-blocks' ),
 			'broken'  => __( 'Link status: Broken', 'wp-usefull-blocks' ),
 			'unknown' => __( 'Link status: Unknown', 'wp-usefull-blocks' ),
+			'unpublished' => __( 'Link status: Not published yet', 'wp-usefull-blocks' ),
 		);
 
 		$icons = array(
 			'ok'      => '●',
 			'broken'  => '●',
 			'unknown' => '●',
+			'unpublished' => '●',
 		);
 
 		return sprintf(
@@ -62,7 +64,7 @@ final class WP_Usefull_Blocks_Status_Render {
 	 */
 	public static function admin_cell( string $status, int $code = 0, string $message = '', int $checked_at = 0 ): string {
 		$status = sanitize_key( $status );
-		if ( ! in_array( $status, array( 'ok', 'broken', 'unknown' ), true ) ) {
+		if ( ! in_array( $status, array( 'ok', 'broken', 'unknown', 'unpublished' ), true ) ) {
 			$status = 'unknown';
 		}
 
@@ -70,6 +72,7 @@ final class WP_Usefull_Blocks_Status_Render {
 			'ok'      => __( 'OK', 'wp-usefull-blocks' ),
 			'broken'  => __( 'Broken', 'wp-usefull-blocks' ),
 			'unknown' => __( 'Unknown', 'wp-usefull-blocks' ),
+			'unpublished' => __( 'Not published yet', 'wp-usefull-blocks' ),
 		);
 
 		$reason = $message;

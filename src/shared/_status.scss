@@ -24,6 +24,10 @@
 	color: #9a6700;
 }
 
+.ub-status--unpublished {
+	color: #8c959f;
+}
+
 /* Broken URLs: strike through (override theme link underlines). */
 .wp-block-wp-usefull-blocks-ub-link.is-broken a.ub-link__anchor,
 .wp-block-wp-usefull-blocks-ub-file.is-broken a.ub-file__anchor {

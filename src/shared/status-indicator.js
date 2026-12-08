@@ -8,6 +8,7 @@ const LABELS = {
 	ok: __( 'Link status: OK', 'wp-usefull-blocks' ),
 	broken: __( 'Link status: Broken', 'wp-usefull-blocks' ),
 	unknown: __( 'Link status: Unknown', 'wp-usefull-blocks' ),
+	unpublished: __( 'Link status: Not published yet', 'wp-usefull-blocks' ),
 };
 
 /**
@@ -16,7 +17,7 @@ const LABELS = {
  * @return {Element|null} Indicator element.
  */
 export default function StatusIndicator( { status = 'unknown' } ) {
-	const key = [ 'ok', 'broken', 'unknown' ].includes( status )
+	const key = Object.keys( LABELS ).includes( status )
 		? status
 		: 'unknown';
 	const label = LABELS[ key ];
