@@ -35,3 +35,10 @@
 	text-decoration: line-through solid currentcolor !important;
 	opacity: 0.75;
 }
+
+/* Link to unpublished content, shown to visitors as plain text. */
+.ub-content-link__anchor.is-disabled,
+.ub-link__anchor.is-disabled {
+	color: #8c959f;
+	cursor: not-allowed;
+}

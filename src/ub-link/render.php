@@ -80,6 +80,9 @@ if ( $strike_broken && 'broken' === $status ) {
 	$anchor_title = __( 'This link appears to be broken.', 'wp-usefull-blocks' );
 }
 
+$link_disabled = class_exists( 'WP_Usefull_Blocks_Url_Status' )
+	&& WP_Usefull_Blocks_Url_Status::is_disabled_for_viewer( $status, $url );
+
 $status_html = '';
 if ( $show_status && class_exists( 'WP_Usefull_Blocks_Status_Render' ) ) {
 	$status_html = WP_Usefull_Blocks_Status_Render::indicator( $status );
@@ -91,6 +94,9 @@ if ( $show_status && class_exists( 'WP_Usefull_Blocks_Status_Render' ) ) {
 		echo $status_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 	}
 	?>
+	<?php if ( $link_disabled ) : ?>
+	<span class="ub-link__anchor is-disabled" aria-disabled="true" title="<?php echo esc_attr__( 'Not published yet', 'wp-usefull-blocks' ); ?>"><?php echo esc_html( $label ); ?></span>
+	<?php else : ?>
 	<a
 		class="ub-link__anchor"
 		href="<?php echo esc_url( $url ); ?>"
@@ -104,6 +110,7 @@ if ( $show_status && class_exists( 'WP_Usefull_Blocks_Status_Render' ) ) {
 	>
 		<?php echo esc_html( $label ); ?>
 	</a>
+	<?php endif; ?>
 	<?php
 	if ( ! $status_before && '' !== $status_html ) {
 		echo $status_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
