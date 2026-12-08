@@ -324,6 +324,14 @@ final class WP_Usefull_Blocks_Url_Status {
 		$post_id = url_to_postid( $url );
 		if ( $post_id > 0 ) {
 			$status = get_post_status( $post_id );
+			// url_to_postid() takes ?p=<id> at face value, so the post may not exist at all.
+			if ( false === $status || 'trash' === $status ) {
+				return array(
+					'status'  => self::STATUS_BROKEN,
+					'code'    => 404,
+					'message' => __( 'Internal content does not exist.', 'wp-usefull-blocks' ),
+				);
+			}
 			if ( 'publish' === $status ) {
 				return array(
 					'status'  => self::STATUS_OK,

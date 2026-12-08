@@ -214,6 +214,9 @@ msgstr "Interne URL konnte nicht verifiziert werden."
 msgid "Internal content exists."
 msgstr "Interner Inhalt vorhanden."
 
+msgid "Internal content does not exist."
+msgstr "Interner Inhalt existiert nicht."
+
 msgid "Internal content is not published."
 msgstr "Interner Inhalt ist nicht veröffentlicht."
 

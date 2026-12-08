@@ -2,7 +2,7 @@
 Contributors:      sfambach
 Tags:              block
 Tested up to:      6.8
-Stable tag:        0.13.2
+Stable tag:        0.13.3
 License:           GPL-2.0-or-later
 License URI:       https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -97,6 +97,9 @@ directory take precedence. For example, `/assets/screenshot-1.png` would win ove
 2. This is the second screen shot
 
 == Changelog ==
+
+= 0.13.3 =
+* Link traffic light: an internal link to a post that does not exist (or is in the trash) is red "broken" again instead of "Not published yet".
 
 = 0.13.2 =
 * Links to unpublished internal content are no longer clickable for visitors (grey text, tooltip "Not published yet"). Logged-in users who may read the target keep a working link.
