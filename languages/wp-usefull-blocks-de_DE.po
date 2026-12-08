@@ -253,6 +253,12 @@ msgstr "Link-Status: OK"
 msgid "Link status: Unknown"
 msgstr "Link-Status: Unbekannt"
 
+msgid "Link status: Not published yet"
+msgstr "Noch nicht veröffentlicht"
+
+msgid "Not published yet"
+msgstr "Noch nicht veröffentlicht"
+
 msgid "Link text…"
 msgstr "Linktext…"
 

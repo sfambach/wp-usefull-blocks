@@ -23,6 +23,9 @@ final class WP_Usefull_Blocks_Url_Status {
 	public const STATUS_OK      = 'ok';
 	public const STATUS_BROKEN  = 'broken';
 	public const STATUS_UNKNOWN = 'unknown';
+	public const STATUS_UNPUBLISHED = 'unpublished';
+
+	public const STATUSES = array( self::STATUS_OK, self::STATUS_BROKEN, self::STATUS_UNKNOWN, self::STATUS_UNPUBLISHED );
 
 	private const CACHE_TTL        = 12 * HOUR_IN_SECONDS;
 	private const WATCHLIST_OPTION = 'wp_usefull_blocks_url_watchlist';
@@ -92,6 +95,17 @@ final class WP_Usefull_Blocks_Url_Status {
 		}
 
 		return strtolower( $home_host ) === strtolower( $url_host );
+	}
+
+	/**
+	 * Whether a cached internal status must be re-verified (cheap, no HTTP).
+	 *
+	 * @param string $status Cached status.
+	 * @param string $url    URL.
+	 */
+	public static function needs_internal_recheck( string $status, string $url ): bool {
+		return in_array( $status, array( self::STATUS_BROKEN, self::STATUS_UNPUBLISHED ), true )
+			&& self::is_internal_url( $url );
 	}
 
 	/**
@@ -209,7 +223,7 @@ final class WP_Usefull_Blocks_Url_Status {
 		if ( null !== $cached ) {
 			// Recover from false "broken" results caused by HTTP loopback to this site.
 			$cached_status = isset( $cached['status'] ) ? (string) $cached['status'] : '';
-			if ( self::STATUS_BROKEN === $cached_status && self::is_internal_url( $url ) ) {
+			if ( self::needs_internal_recheck( $cached_status, $url ) ) {
 				$result = self::check( $url );
 				self::store( $url, $result );
 				return $result;
@@ -301,8 +315,8 @@ final class WP_Usefull_Blocks_Url_Status {
 			}
 
 			return array(
-				'status'  => self::STATUS_BROKEN,
-				'code'    => 404,
+				'status'  => self::STATUS_UNPUBLISHED,
+				'code'    => 0,
 				'message' => __( 'Internal content is not published.', 'wp-usefull-blocks' ),
 			);
 		}

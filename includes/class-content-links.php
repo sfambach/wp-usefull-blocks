@@ -325,7 +325,7 @@ final class WP_Usefull_Blocks_Content_Links {
 	 *
 	 * @param string               $href     Href.
 	 * @param array<string, mixed> $settings Settings.
-	 * @return string ok|broken|unknown
+	 * @return string ok|broken|unknown|unpublished
 	 */
 	private static function resolve_status( string $href, array $settings ): string {
 		if ( ! class_exists( 'WP_Usefull_Blocks_Url_Status' ) ) {
@@ -343,10 +343,7 @@ final class WP_Usefull_Blocks_Content_Links {
 		$cached = WP_Usefull_Blocks_Url_Status::get_cached( $url );
 		if ( null !== $cached && ! empty( $cached['status'] ) ) {
 			// Recover false broken for internal URLs (same as block render).
-			if (
-				WP_Usefull_Blocks_Url_Status::STATUS_BROKEN === $cached['status']
-				&& WP_Usefull_Blocks_Url_Status::is_internal_url( $url )
-			) {
+			if ( WP_Usefull_Blocks_Url_Status::needs_internal_recheck( (string) $cached['status'], $url ) ) {
 				$result = WP_Usefull_Blocks_Url_Status::check( $url );
 				WP_Usefull_Blocks_Url_Status::store( $url, $result );
 				return sanitize_key( (string) $result['status'] );

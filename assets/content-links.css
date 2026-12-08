@@ -167,6 +167,10 @@
 	color: #9a6700;
 }
 
+.ub-status--unpublished {
+	color: #8c959f;
+}
+
 .ub-content-link {
 	display: inline;
 	white-space: normal;
@@ -186,5 +190,10 @@
 
 .wp-block-file a.ub-status-button--broken {
 	background-color: #cf222e !important;
+	color: #fff !important;
+}
+
+.wp-block-file a.ub-status-button--unpublished {
+	background-color: #8c959f !important;
 	color: #fff !important;
 }

@@ -169,10 +169,7 @@ final class WP_Usefull_Blocks_Link_Scanner {
 			$cached = WP_Usefull_Blocks_Url_Status::get_cached( $url );
 			if ( null !== $cached && ! empty( $cached['status'] ) ) {
 				// Refresh false broken internals.
-				if (
-					'broken' === $cached['status']
-					&& WP_Usefull_Blocks_Url_Status::is_internal_url( $url )
-				) {
+				if ( WP_Usefull_Blocks_Url_Status::needs_internal_recheck( (string) $cached['status'], $url ) ) {
 					if ( $live_checks < $max_checks ) {
 						++$live_checks;
 						$result = WP_Usefull_Blocks_Url_Status::check( $url );
@@ -272,7 +269,7 @@ final class WP_Usefull_Blocks_Link_Scanner {
 		}
 
 		$status = sanitize_key( (string) ( $result['status'] ?? 'unknown' ) );
-		if ( ! in_array( $status, array( 'ok', 'broken', 'unknown' ), true ) ) {
+		if ( ! in_array( $status, WP_Usefull_Blocks_Url_Status::STATUSES, true ) ) {
 			$status = 'unknown';
 		}
 

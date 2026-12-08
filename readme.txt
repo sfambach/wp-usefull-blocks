@@ -2,7 +2,7 @@
 Contributors:      sfambach
 Tags:              block
 Tested up to:      6.8
-Stable tag:        0.13.0
+Stable tag:        0.13.1
 License:           GPL-2.0-or-later
 License URI:       https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -97,6 +97,9 @@ directory take precedence. For example, `/assets/screenshot-1.png` would win ove
 2. This is the second screen shot
 
 == Changelog ==
+
+= 0.13.1 =
+* Link traffic light: internal links to drafts or private posts now show a grey dot with the tooltip "Not published yet" and are no longer struck through. They turn green as soon as the target is published.
 
 = 0.13.0 =
 * New "Shop notice" (Useful → Settings): a box under every post with a link to your items for sale (e.g. your eBay seller list). Off by default; text, link and categories are adjustable. Posts with a "UB eBay Offers" block show that block instead.
