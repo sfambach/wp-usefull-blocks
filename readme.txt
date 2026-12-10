@@ -2,7 +2,7 @@
 Contributors:      sfambach
 Tags:              block
 Tested up to:      6.8
-Stable tag:        0.13.3
+Stable tag:        0.14.0
 License:           GPL-2.0-or-later
 License URI:       https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -97,6 +97,11 @@ directory take precedence. For example, `/assets/screenshot-1.png` would win ove
 2. This is the second screen shot
 
 == Changelog ==
+
+= 0.14.0 =
+* New ability `usefull-blocks/trp-generate`: loads a post once in the target language on the server itself (bypassing the page cache), so TranslatePress creates its strings. Works for drafts too (one-time token, 2 minutes). No more calling /en/ pages from outside.
+* New ability `usefull-blocks/trp-overview`: all published posts and pages with their number of strings and open strings in one call; filter by `post_ids`, `post_types`, `modified_after`.
+* `usefull-blocks/trp-save` also clears the WP Super Cache copy of the page in the target language.
 
 = 0.13.3 =
 * Link traffic light: an internal link to a post that does not exist (or is in the trash) is red "broken" again instead of "Not published yet".
