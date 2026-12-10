@@ -13,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Registers "usefull-blocks/trp-strings" and "usefull-blocks/trp-save".
+ * Registers "usefull-blocks/trp-strings", "trp-save", "trp-generate" and "trp-overview".
  */
 final class WP_Usefull_Blocks_Trp_Bridge {
 
@@ -21,6 +21,7 @@ final class WP_Usefull_Blocks_Trp_Bridge {
 	private const MAX_ROWS  = 300;
 	private const HUMAN     = 2;
 	private const META_KEY  = 'post_parent_id';
+	private const GEN_PARAM = 'wpub_trp_gen';
 
 	/**
 	 * Hook registration.
@@ -31,6 +32,7 @@ final class WP_Usefull_Blocks_Trp_Bridge {
 		}
 		add_action( 'wp_abilities_api_categories_init', array( self::class, 'register_category' ) );
 		add_action( 'wp_abilities_api_init', array( self::class, 'register_abilities' ) );
+		add_filter( 'determine_current_user', array( self::class, 'generate_user' ), 30 );
 	}
 
 	/**
@@ -136,7 +138,7 @@ final class WP_Usefull_Blocks_Trp_Bridge {
 			self::CATEGORY . '/trp-save',
 			array(
 				'label'               => __( 'Save TranslatePress translations', 'wp-usefull-blocks' ),
-				'description'         => __( 'Saves translations for existing TranslatePress strings by their id (from trp-strings) and marks them as human reviewed (status 2). Keep HTML tags, entities and placeholders of the original. An empty translation resets the string to untranslated. Max 300 items per call. Clears the page cache of post_id if given.', 'wp-usefull-blocks' ),
+				'description'         => __( 'Saves translations for existing TranslatePress strings by their id (from trp-strings) and marks them as human reviewed (status 2). Keep HTML tags, entities and placeholders of the original. An empty translation resets the string to untranslated. Max 300 items per call. Clears the page cache of post_id if given, including its page in the target language.', 'wp-usefull-blocks' ),
 				'category'            => self::CATEGORY,
 				'input_schema'        => array(
 					'type'                 => 'object',
@@ -179,6 +181,118 @@ final class WP_Usefull_Blocks_Trp_Bridge {
 					'public'       => true,
 					'annotations'  => array(
 						'readonly'    => false,
+						'destructive' => false,
+						'idempotent'  => true,
+					),
+				),
+			)
+		);
+
+		$count = array(
+			'type'       => 'object',
+			'properties' => array(
+				'id'       => array( 'type' => 'integer' ),
+				'title'    => array( 'type' => 'string' ),
+				'type'     => array( 'type' => 'string' ),
+				'modified' => array( 'type' => 'string' ),
+				'url'      => array( 'type' => 'string' ),
+				'strings'  => array( 'type' => 'integer' ),
+				'open'     => array( 'type' => 'integer' ),
+			),
+		);
+
+		wp_register_ability(
+			self::CATEGORY . '/trp-generate',
+			array(
+				'label'               => __( 'Generate TranslatePress strings of a post', 'wp-usefull-blocks' ),
+				'description'         => __( 'Loads the page of a post once in the target language on the server itself (loopback, bypassing the page cache), so TranslatePress creates its strings. Works for drafts and pending posts too (one-time token, 2 minutes). Returns the HTTP status and the number of strings and open strings of the post afterwards. Use before trp-strings instead of calling the /en/ page from outside.', 'wp-usefull-blocks' ),
+				'category'            => self::CATEGORY,
+				'input_schema'        => array(
+					'type'                 => 'object',
+					'properties'           => array(
+						'language' => array(
+							'type'        => 'string',
+							'description' => 'Target language code, e.g. en_GB.',
+						),
+						'post_id'  => array( 'type' => 'integer' ),
+					),
+					'required'             => array( 'language', 'post_id' ),
+					'additionalProperties' => false,
+				),
+				'output_schema'       => array(
+					'type'       => 'object',
+					'properties' => array(
+						'http'    => array( 'type' => 'integer' ),
+						'url'     => array( 'type' => 'string' ),
+						'strings' => array( 'type' => 'integer' ),
+						'new'     => array( 'type' => 'integer' ),
+						'open'    => array( 'type' => 'integer' ),
+					),
+				),
+				'execute_callback'    => array( self::class, 'generate' ),
+				'permission_callback' => array( self::class, 'can_manage' ),
+				'meta'                => array(
+					'show_in_rest' => true,
+					'public'       => true,
+					'annotations'  => array(
+						'readonly'    => false,
+						'destructive' => false,
+						'idempotent'  => true,
+					),
+				),
+			)
+		);
+
+		wp_register_ability(
+			self::CATEGORY . '/trp-overview',
+			array(
+				'label'               => __( 'TranslatePress overview per post', 'wp-usefull-blocks' ),
+				'description'         => __( 'Lists published posts and pages with their number of TranslatePress strings and of open strings (not human reviewed) in one call. strings 0 means the page was never loaded in the target language (use trp-generate). Filter by post_ids, post_types and modified_after; only_open (default true) leaves out fully translated posts. Newest change first, paged with offset/limit (max 300).', 'wp-usefull-blocks' ),
+				'category'            => self::CATEGORY,
+				'input_schema'        => array(
+					'type'                 => 'object',
+					'properties'           => array(
+						'language'       => array( 'type' => 'string' ),
+						'post_ids'       => array(
+							'type'  => 'array',
+							'items' => array( 'type' => 'integer' ),
+						),
+						'post_types'     => array(
+							'type'        => 'array',
+							'items'       => array( 'type' => 'string' ),
+							'description' => 'Default post and page.',
+						),
+						'modified_after' => array(
+							'type'        => 'string',
+							'description' => 'Only posts changed after this date/time (e.g. 2026-12-09 03:00, site time).',
+						),
+						'only_open'      => array(
+							'type'        => 'boolean',
+							'description' => 'Only posts with open or no strings. Default true.',
+						),
+						'offset'         => array( 'type' => 'integer' ),
+						'limit'          => array( 'type' => 'integer' ),
+					),
+					'required'             => array( 'language' ),
+					'additionalProperties' => false,
+				),
+				'output_schema'       => array(
+					'type'       => 'object',
+					'properties' => array(
+						'total' => array( 'type' => 'integer' ),
+						'rows'  => array(
+							'type'  => 'array',
+							'items' => $count,
+						),
+					),
+				),
+				'execute_callback'    => array( self::class, 'overview' ),
+				'permission_callback' => array( self::class, 'can_manage' ),
+				'meta'                => array(
+					'show_in_rest' => true,
+					'public'       => true,
+					'annotations'  => array(
+						'readonly'    => true,
 						'destructive' => false,
 						'idempotent'  => true,
 					),
@@ -360,12 +474,244 @@ final class WP_Usefull_Blocks_Trp_Bridge {
 			if ( function_exists( 'wp_cache_post_change' ) ) {
 				wp_cache_post_change( $post_id );
 			}
+			self::purge_language_page( $post_id, $language );
 		}
 
 		return array(
 			'saved'   => count( $update ),
 			'missing' => array_values( array_diff( array_keys( $new ), $found ) ),
 		);
+	}
+
+	/**
+	 * Loads a post in the target language on the server so TranslatePress creates its strings.
+	 *
+	 * @param array<string,mixed> $input Input.
+	 * @return array<string,mixed>|WP_Error
+	 */
+	public static function generate( array $input ) {
+		$query = self::query();
+		if ( is_wp_error( $query ) ) {
+			return $query;
+		}
+		$language = (string) $input['language'];
+		$table    = self::table( $query, $language );
+		if ( is_wp_error( $table ) ) {
+			return $table;
+		}
+		$post = get_post( (int) $input['post_id'] );
+		if ( ! $post || in_array( $post->post_status, array( 'trash', 'auto-draft', 'inherit' ), true ) ) {
+			return new WP_Error( 'trp_post', __( 'Post not found.', 'wp-usefull-blocks' ) );
+		}
+
+		$public = 'publish' === $post->post_status && '' === $post->post_password;
+		$base   = $public ? get_permalink( $post ) : get_preview_post_link( $post );
+		$url    = self::language_url( (string) $base, $language );
+		if ( '' === $url ) {
+			return new WP_Error( 'trp_url', __( 'No URL in the target language.', 'wp-usefull-blocks' ) );
+		}
+
+		$token = wp_generate_password( 32, false );
+		$key   = self::GEN_PARAM . '_' . md5( $token );
+		if ( ! $public ) {
+			set_transient( $key, get_current_user_id(), 2 * MINUTE_IN_SECONDS );
+		}
+		$before = self::post_counts( $query, $table, $post->ID );
+
+		$response = wp_remote_get(
+			add_query_arg( self::GEN_PARAM, $token, $url ),
+			array(
+				'timeout'     => 60,
+				'redirection' => 3,
+				'sslverify'   => apply_filters( 'https_local_ssl_verify', false ), // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core hook.
+				'headers'     => array( 'Cache-Control' => 'no-cache' ),
+			)
+		);
+		delete_transient( $key );
+		$http = is_wp_error( $response ) ? 0 : (int) wp_remote_retrieve_response_code( $response );
+
+		$after = self::post_counts( $query, $table, $post->ID );
+		return array(
+			'http'    => $http,
+			'url'     => $url,
+			'strings' => $after['strings'],
+			'new'     => max( 0, $after['strings'] - $before['strings'] ),
+			'open'    => $after['open'],
+		);
+	}
+
+	/**
+	 * Logs the loopback request of trp-generate in as the requesting administrator (drafts only).
+	 *
+	 * @param int|false $user_id Current user.
+	 * @return int|false
+	 */
+	public static function generate_user( $user_id ) {
+		if ( $user_id || empty( $_GET[ self::GEN_PARAM ] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- one-time token below.
+			return $user_id;
+		}
+		$token = sanitize_text_field( wp_unslash( $_GET[ self::GEN_PARAM ] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- one-time token.
+		$key   = self::GEN_PARAM . '_' . md5( $token );
+		$owner = (int) get_transient( $key );
+		if ( $owner <= 0 ) {
+			return $user_id;
+		}
+		delete_transient( $key );
+		return user_can( $owner, 'manage_options' ) ? $owner : $user_id;
+	}
+
+	/**
+	 * Lists posts with their string counts.
+	 *
+	 * @param array<string,mixed> $input Input.
+	 * @return array<string,mixed>|WP_Error
+	 */
+	public static function overview( array $input ) {
+		global $wpdb;
+
+		$query = self::query();
+		if ( is_wp_error( $query ) ) {
+			return $query;
+		}
+		$language = (string) $input['language'];
+		$table    = self::table( $query, $language );
+		if ( is_wp_error( $table ) ) {
+			return $table;
+		}
+
+		$types = array_values( array_filter( array_map( 'sanitize_key', (array) ( $input['post_types'] ?? array( 'post', 'page' ) ) ) ) );
+		$args  = array(
+			'post_type'        => $types ? $types : array( 'post', 'page' ),
+			'post_status'      => 'publish',
+			'posts_per_page'   => -1,
+			'orderby'          => 'modified',
+			'order'            => 'DESC',
+			'fields'           => 'ids',
+			'no_found_rows'    => true,
+			'suppress_filters' => true,
+		);
+		$ids   = array_filter( array_map( 'intval', (array) ( $input['post_ids'] ?? array() ) ) );
+		if ( $ids ) {
+			$args['post__in'] = array_slice( $ids, 0, self::MAX_ROWS );
+		}
+		$after = trim( (string) ( $input['modified_after'] ?? '' ) );
+		if ( '' !== $after ) {
+			$args['date_query'] = array(
+				array(
+					'column' => 'post_modified',
+					'after'  => $after,
+				),
+			);
+		}
+		$posts = array_map( 'intval', get_posts( $args ) );
+
+		$counts = array();
+		if ( $posts ) {
+			$meta = $query->get_table_name_for_original_meta();
+			$in   = implode( ', ', $posts );
+			// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table names from TranslatePress, ids are integers.
+			$rows = $wpdb->get_results(
+				$wpdb->prepare(
+					"SELECT m.meta_value AS pid, COUNT(*) AS strings, SUM( d.status <> %d ) AS open FROM `{$table}` d INNER JOIN `{$meta}` m ON m.original_id = d.original_id AND m.meta_key = %s WHERE d.block_type <> 2 AND m.meta_value IN ( {$in} ) GROUP BY m.meta_value",
+					self::HUMAN,
+					self::META_KEY
+				),
+				ARRAY_A
+			);
+			// phpcs:enable
+			foreach ( (array) $rows as $r ) {
+				$counts[ (int) $r['pid'] ] = array( (int) $r['strings'], (int) $r['open'] );
+			}
+		}
+
+		$only_open = ! isset( $input['only_open'] ) || (bool) $input['only_open'];
+		$list      = array();
+		foreach ( $posts as $id ) {
+			list( $strings, $open ) = $counts[ $id ] ?? array( 0, 0 );
+			if ( $only_open && $strings > 0 && 0 === $open ) {
+				continue;
+			}
+			$list[] = array( $id, $strings, $open );
+		}
+
+		$limit  = max( 1, min( self::MAX_ROWS, (int) ( $input['limit'] ?? 100 ) ) );
+		$offset = max( 0, (int) ( $input['offset'] ?? 0 ) );
+		$out    = array();
+		foreach ( array_slice( $list, $offset, $limit ) as $item ) {
+			$post  = get_post( $item[0] );
+			$out[] = array(
+				'id'       => $item[0],
+				'title'    => html_entity_decode( get_the_title( $post ), ENT_QUOTES ),
+				'type'     => (string) $post->post_type,
+				'modified' => (string) $post->post_modified,
+				'url'      => self::language_url( (string) get_permalink( $post ), $language ),
+				'strings'  => $item[1],
+				'open'     => $item[2],
+			);
+		}
+
+		return array(
+			'total' => count( $list ),
+			'rows'  => $out,
+		);
+	}
+
+	/**
+	 * Number of strings and open strings of a post.
+	 *
+	 * @param object $query   TRP_Query.
+	 * @param string $table   Dictionary table.
+	 * @param int    $post_id Post ID.
+	 * @return array{strings:int,open:int}
+	 */
+	private static function post_counts( $query, string $table, int $post_id ): array {
+		global $wpdb;
+		$meta = $query->get_table_name_for_original_meta();
+		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table names from TranslatePress.
+		$row = $wpdb->get_row(
+			$wpdb->prepare(
+				"SELECT COUNT(*) AS strings, COALESCE( SUM( d.status <> %d ), 0 ) AS open FROM `{$table}` d WHERE d.block_type <> 2 AND d.original_id IN ( SELECT original_id FROM `{$meta}` WHERE meta_key = %s AND meta_value = %s )",
+				self::HUMAN,
+				self::META_KEY,
+				(string) $post_id
+			),
+			ARRAY_A
+		);
+		// phpcs:enable
+		return array(
+			'strings' => (int) ( $row['strings'] ?? 0 ),
+			'open'    => (int) ( $row['open'] ?? 0 ),
+		);
+	}
+
+	/**
+	 * URL in a TranslatePress language.
+	 *
+	 * @param string $url      URL in the default language.
+	 * @param string $language Language code.
+	 */
+	private static function language_url( string $url, string $language ): string {
+		if ( '' === $url ) {
+			return '';
+		}
+		$converter = TRP_Translate_Press::get_trp_instance()->get_component( 'url_converter' );
+		return $converter ? (string) $converter->get_url_for_language( $language, $url, '' ) : '';
+	}
+
+	/**
+	 * Clears the WP Super Cache copy of a post's page in the target language.
+	 *
+	 * @param int    $post_id  Post ID.
+	 * @param string $language Language code.
+	 */
+	private static function purge_language_page( int $post_id, string $language ): void {
+		if ( ! function_exists( 'wpsc_delete_url_cache' ) || 'publish' !== get_post_status( $post_id ) ) {
+			return;
+		}
+		$url = self::language_url( (string) get_permalink( $post_id ), $language );
+		if ( '' !== $url ) {
+			wpsc_delete_url_cache( $url );
+		}
 	}
 }
 
