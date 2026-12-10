@@ -205,7 +205,7 @@ final class WP_Usefull_Blocks_Trp_Bridge {
 			self::CATEGORY . '/trp-generate',
 			array(
 				'label'               => __( 'Generate TranslatePress strings of a post', 'wp-usefull-blocks' ),
-				'description'         => __( 'Loads the page of a post once in the target language on the server itself (loopback, bypassing the page cache), so TranslatePress creates its strings. Works for drafts and pending posts too (one-time token, 2 minutes). Returns the HTTP status and the number of strings and open strings of the post afterwards. Use before trp-strings instead of calling the /en/ page from outside.', 'wp-usefull-blocks' ),
+				'description'         => __( 'Loads the page of a post once in the target language on the server itself (loopback, bypassing the page cache), so TranslatePress creates its strings. Works for drafts and pending posts too (token only for a front-end preview of this post, valid during the call, 2 minutes at most). Returns error if the page did not answer 200. Returns the HTTP status and the number of strings and open strings of the post afterwards. Use before trp-strings instead of calling the /en/ page from outside.', 'wp-usefull-blocks' ),
 				'category'            => self::CATEGORY,
 				'input_schema'        => array(
 					'type'                 => 'object',
@@ -227,6 +227,7 @@ final class WP_Usefull_Blocks_Trp_Bridge {
 						'strings' => array( 'type' => 'integer' ),
 						'new'     => array( 'type' => 'integer' ),
 						'open'    => array( 'type' => 'integer' ),
+						'error'   => array( 'type' => 'string' ),
 					),
 				),
 				'execute_callback'    => array( self::class, 'generate' ),
@@ -500,7 +501,7 @@ final class WP_Usefull_Blocks_Trp_Bridge {
 			return $table;
 		}
 		$post = get_post( (int) $input['post_id'] );
-		if ( ! $post || in_array( $post->post_status, array( 'trash', 'auto-draft', 'inherit' ), true ) ) {
+		if ( ! $post || ! is_post_type_viewable( $post->post_type ) || in_array( $post->post_status, array( 'trash', 'auto-draft', 'inherit' ), true ) ) {
 			return new WP_Error( 'trp_post', __( 'Post not found.', 'wp-usefull-blocks' ) );
 		}
 
@@ -514,7 +515,14 @@ final class WP_Usefull_Blocks_Trp_Bridge {
 		$token = wp_generate_password( 32, false );
 		$key   = self::GEN_PARAM . '_' . md5( $token );
 		if ( ! $public ) {
-			set_transient( $key, get_current_user_id(), 2 * MINUTE_IN_SECONDS );
+			set_transient(
+				$key,
+				array(
+					'user' => get_current_user_id(),
+					'post' => $post->ID,
+				),
+				2 * MINUTE_IN_SECONDS
+			);
 		}
 		$before = self::post_counts( $query, $table, $post->ID );
 
@@ -531,33 +539,65 @@ final class WP_Usefull_Blocks_Trp_Bridge {
 		$http = is_wp_error( $response ) ? 0 : (int) wp_remote_retrieve_response_code( $response );
 
 		$after = self::post_counts( $query, $table, $post->ID );
-		return array(
+		$out   = array(
 			'http'    => $http,
 			'url'     => $url,
 			'strings' => $after['strings'],
 			'new'     => max( 0, $after['strings'] - $before['strings'] ),
 			'open'    => $after['open'],
 		);
+		if ( 200 !== $http ) {
+			$out['error'] = is_wp_error( $response ) ? $response->get_error_message() : sprintf( 'HTTP %d', $http );
+		}
+		return $out;
 	}
 
 	/**
 	 * Logs the loopback request of trp-generate in as the requesting administrator (drafts only).
 	 *
+	 * Only a front-end GET preview of exactly the post the token was made for. The token stays
+	 * valid until trp-generate has finished (so redirects of the loopback keep working) and is
+	 * deleted there; it expires after 2 minutes at the latest.
+	 *
 	 * @param int|false $user_id Current user.
 	 * @return int|false
 	 */
 	public static function generate_user( $user_id ) {
-		if ( $user_id || empty( $_GET[ self::GEN_PARAM ] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- one-time token below.
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- one-time token instead of a nonce.
+		if ( $user_id || empty( $_GET[ self::GEN_PARAM ] ) || ! self::is_frontend_get() ) {
 			return $user_id;
 		}
-		$token = sanitize_text_field( wp_unslash( $_GET[ self::GEN_PARAM ] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- one-time token.
-		$key   = self::GEN_PARAM . '_' . md5( $token );
-		$owner = (int) get_transient( $key );
-		if ( $owner <= 0 ) {
+		$token = sanitize_text_field( wp_unslash( $_GET[ self::GEN_PARAM ] ) );
+		$grant = get_transient( self::GEN_PARAM . '_' . md5( $token ) );
+		if ( ! is_array( $grant ) || empty( $grant['user'] ) || empty( $grant['post'] ) ) {
 			return $user_id;
 		}
-		delete_transient( $key );
-		return user_can( $owner, 'manage_options' ) ? $owner : $user_id;
+		$target = (int) ( $_GET['p'] ?? ( $_GET['page_id'] ?? 0 ) );
+		$wanted = isset( $_GET['preview'] ) && 'true' === $_GET['preview'];
+		// phpcs:enable
+		if ( ! $wanted || $target !== (int) $grant['post'] ) {
+			return $user_id;
+		}
+		return user_can( (int) $grant['user'], 'manage_options' ) ? (int) $grant['user'] : $user_id;
+	}
+
+	/**
+	 * True for a plain front-end GET request (no admin, REST, AJAX, cron or XML-RPC).
+	 */
+	private static function is_frontend_get(): bool {
+		if ( 'GET' !== ( $_SERVER['REQUEST_METHOD'] ?? '' ) || is_admin() || wp_doing_ajax() || wp_doing_cron() ) {
+			return false;
+		}
+		if ( ( defined( 'REST_REQUEST' ) && REST_REQUEST ) || ( defined( 'XMLRPC_REQUEST' ) && XMLRPC_REQUEST ) || isset( $_GET['rest_route'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read only.
+			return false;
+		}
+		$uri = (string) wp_parse_url( sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ?? '' ) ), PHP_URL_PATH );
+		foreach ( array( '/' . rest_get_url_prefix() . '/', '/wp-admin/', '/wp-login.php', '/xmlrpc.php', '/wp-cron.php' ) as $part ) {
+			if ( false !== strpos( $uri, $part ) ) {
+				return false;
+			}
+		}
+		return true;
 	}
 
 	/**
