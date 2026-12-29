@@ -947,3 +947,6 @@ msgstr "Nur in Kategorien"
 
 msgid "Category IDs, separated by commas. Empty: all posts."
 msgstr "Kategorie-IDs, durch Komma getrennt. Leer: alle Beiträge."
+
+msgid "Section heading"
+msgstr "Abschnittsüberschrift"
