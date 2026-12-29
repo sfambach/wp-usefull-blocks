@@ -1,0 +1,48 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "wp-usefull-blocks/ub-ebay-offers",
+  "version": "0.1.0",
+  "title": "UB eBay Offers",
+  "category": "widgets",
+  "icon": "cart",
+  "description": "Links to eBay listings; listings that ended or sold out are hidden automatically, the whole box when none is left.",
+  "keywords": [
+    "ebay",
+    "offer",
+    "sale",
+    "listing",
+    "angebot"
+  ],
+  "textdomain": "wp-usefull-blocks",
+  "attributes": {
+    "heading": {
+      "type": "string",
+      "default": ""
+    },
+    "text": {
+      "type": "string",
+      "default": ""
+    },
+    "items": {
+      "type": "array",
+      "default": [],
+      "items": {
+        "type": "object"
+      }
+    }
+  },
+  "supports": {
+    "html": false,
+    "anchor": true,
+    "spacing": {
+      "margin": true,
+      "padding": true
+    }
+  },
+  "editorScript": "file:./index.js",
+  "editorStyle": "file:./index.css",
+  "style": "file:./style-index.css",
+  "viewScript": "file:./view.js",
+  "render": "file:./render.php"
+}
