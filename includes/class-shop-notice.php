@@ -1,6 +1,7 @@
 <?php
 /**
  * Shop notice: a small box under every post that links to the seller's listings (shop stage 0).
+ * It gets its own section heading and goes before a trailing log section.
  *
  * @package WpUsefullBlocks
  */
@@ -33,12 +34,13 @@ final class WP_Usefull_Blocks_Shop_Notice {
 	/**
 	 * Default option values.
 	 *
-	 * @return array{enabled:bool,url:string,heading:string,text:string,link_text:string,categories:int[]}
+	 * @return array{enabled:bool,url:string,section:string,heading:string,text:string,link_text:string,categories:int[]}
 	 */
 	public static function defaults(): array {
 		return array(
 			'enabled'    => false,
 			'url'        => self::DEFAULT_URL,
+			'section'    => __( 'Post Scriptum', 'wp-usefull-blocks' ),
 			'heading'    => __( 'Boards, kits and retro hardware', 'wp-usefull-blocks' ),
 			'text'       => __( 'Spare boards, kits and tested retro hardware from my projects are for sale now and then, at honest prices.', 'wp-usefull-blocks' ),
 			'link_text'  => __( 'My current items on eBay', 'wp-usefull-blocks' ),
@@ -49,14 +51,14 @@ final class WP_Usefull_Blocks_Shop_Notice {
 	/**
 	 * Stored settings merged with defaults; empty texts fall back to the defaults.
 	 *
-	 * @return array{enabled:bool,url:string,heading:string,text:string,link_text:string,categories:int[]}
+	 * @return array{enabled:bool,url:string,section:string,heading:string,text:string,link_text:string,categories:int[]}
 	 */
 	public static function get(): array {
 		$stored = get_option( self::OPTION, array() );
 		$clean  = self::sanitize( is_array( $stored ) ? $stored : array() );
 		$base   = self::defaults();
 
-		foreach ( array( 'url', 'heading', 'text', 'link_text' ) as $key ) {
+		foreach ( array( 'url', 'section', 'heading', 'text', 'link_text' ) as $key ) {
 			if ( '' === $clean[ $key ] ) {
 				$clean[ $key ] = $base[ $key ];
 			}
@@ -69,7 +71,7 @@ final class WP_Usefull_Blocks_Shop_Notice {
 	 * Sanitize the option array.
 	 *
 	 * @param mixed $input Raw input.
-	 * @return array{enabled:bool,url:string,heading:string,text:string,link_text:string,categories:int[]}
+	 * @return array{enabled:bool,url:string,section:string,heading:string,text:string,link_text:string,categories:int[]}
 	 */
 	public static function sanitize( $input ): array {
 		$input = is_array( $input ) ? $input : array();
@@ -79,6 +81,7 @@ final class WP_Usefull_Blocks_Shop_Notice {
 		return array(
 			'enabled'    => ! empty( $input['enabled'] ),
 			'url'        => esc_url_raw( trim( (string) ( $input['url'] ?? '' ) ) ),
+			'section'    => sanitize_text_field( (string) ( $input['section'] ?? '' ) ),
 			'heading'    => sanitize_text_field( (string) ( $input['heading'] ?? '' ) ),
 			'text'       => sanitize_textarea_field( (string) ( $input['text'] ?? '' ) ),
 			'link_text'  => sanitize_text_field( (string) ( $input['link_text'] ?? '' ) ),
@@ -125,7 +128,49 @@ final class WP_Usefull_Blocks_Shop_Notice {
 
 		wp_enqueue_style( self::STYLE, WP_USEFULL_BLOCKS_URL . 'assets/shop-notice.css', array(), WP_USEFULL_BLOCKS_VERSION );
 
-		return $content . self::markup( $settings );
+		return self::insert( $content, self::section_markup( $settings ) . self::markup( $settings ) );
+	}
+
+	/**
+	 * Put the notice before a trailing log section, otherwise at the end.
+	 *
+	 * A log section is the last heading of the content when nothing but whitespace
+	 * or a Change Log table follows it (the global Change Log is appended later).
+	 *
+	 * @param string $content Post content.
+	 * @param string $notice  Notice markup.
+	 * @return string
+	 */
+	public static function insert( string $content, string $notice ): string {
+		if ( ! preg_match_all( '/<h[1-6][\s>]/i', $content, $matches, PREG_OFFSET_CAPTURE ) ) {
+			return $content . $notice;
+		}
+
+		$start = (int) end( $matches[0] )[1];
+		if ( ! preg_match( '/<\/h[1-6]>/i', $content, $close, PREG_OFFSET_CAPTURE, $start ) ) {
+			return $content . $notice;
+		}
+
+		$rest = ltrim( substr( $content, (int) $close[0][1] + strlen( $close[0][0] ) ) );
+		if ( '' !== $rest && ! preg_match( '/^<[a-z]+[^>]*class="[^"]*(wpc-change-log|wp-block-changelog-table)/i', $rest ) ) {
+			return $content . $notice;
+		}
+
+		return substr( $content, 0, $start ) . $notice . "\n\n" . substr( $content, $start );
+	}
+
+	/**
+	 * Section heading above the box (same level as the log heading).
+	 *
+	 * @param array $settings Settings from get().
+	 * @return string
+	 */
+	public static function section_markup( array $settings ): string {
+		return sprintf(
+			'<h2 class="wp-block-heading ub-shop-notice-section" id="%1$s">%2$s</h2>',
+			esc_attr( sanitize_title( $settings['section'] ) ),
+			esc_html( $settings['section'] )
+		);
 	}
 
 	/**
@@ -175,6 +220,7 @@ final class WP_Usefull_Blocks_Shop_Notice {
 		$fields = array(
 			'enabled'    => __( 'Show the box', 'wp-usefull-blocks' ),
 			'url'        => __( 'Link', 'wp-usefull-blocks' ),
+			'section'    => __( 'Section heading', 'wp-usefull-blocks' ),
 			'heading'    => __( 'Heading', 'wp-usefull-blocks' ),
 			'text'       => __( 'Text', 'wp-usefull-blocks' ),
 			'link_text'  => __( 'Link text', 'wp-usefull-blocks' ),

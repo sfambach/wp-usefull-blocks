@@ -21,3 +21,7 @@
 .ub-shop-notice .ub-shop-notice__link {
 	margin: 0;
 }
+
+.ub-shop-notice-section + .ub-shop-notice {
+	margin-top: 0.5rem;
+}

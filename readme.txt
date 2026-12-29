@@ -2,7 +2,7 @@
 Contributors:      sfambach
 Tags:              block
 Tested up to:      6.8
-Stable tag:        0.14.1
+Stable tag:        0.15.0
 License:           GPL-2.0-or-later
 License URI:       https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -97,6 +97,9 @@ directory take precedence. For example, `/assets/screenshot-1.png` would win ove
 2. This is the second screen shot
 
 == Changelog ==
+
+= 0.15.0 =
+* Shop notice: own section heading (setting "Section heading", default "Post Scriptum", H2). If the post ends with a log section (last heading followed only by the Change Log), heading and box go before the log instead of under it.
 
 = 0.14.1 =
 * `usefull-blocks/trp-generate`: the draft token only logs in a front-end GET preview of exactly that post (never admin, REST, AJAX, cron or XML-RPC); it stays valid through redirects of the call and is deleted afterwards. New field `error` when the page did not answer 200.
