@@ -269,6 +269,7 @@ final class WP_Usefull_Blocks_Content_Links {
 		if ( str_contains( $class, 'ub-content-link__anchor' )
 			|| str_contains( $class, 'ub-link__anchor' )
 			|| str_contains( $class, 'ub-file__anchor' )
+			|| str_contains( $class, 'ub-gallery__open' )
 		) {
 			return true;
 		}
@@ -283,7 +284,7 @@ final class WP_Usefull_Blocks_Content_Links {
 			}
 		}
 
-		// Image links (image blocks, galleries): a status dot would break the figure layout.
+		// Image links (image blocks, galleries, the gallery's "Open image" button): a status dot would break the figure layout.
 		foreach ( array( 'img', 'picture', 'video', 'svg' ) as $media_tag ) {
 			if ( $anchor->getElementsByTagName( $media_tag )->length > 0 ) {
 				return true;

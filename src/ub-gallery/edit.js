@@ -27,7 +27,7 @@ import {
 	ToolbarGroup,
 } from '@wordpress/components';
 import { useSelect } from '@wordpress/data';
-import { Fragment } from '@wordpress/element';
+import { Fragment, useEffect } from '@wordpress/element';
 import {
 	fullscreen,
 	image as imageIcon,
@@ -113,10 +113,22 @@ export default function Edit( { attributes, setAttributes } ) {
 		imageCrop = true,
 		randomOrder = false,
 		caption = '',
-		showOpenButton = true,
-		showArrows = true,
+		showOpenButton,
+		showArrows,
 		showFocusCaption = false,
 	} = attributes;
+
+	// A gallery inserted now gets arrows and "Open image"; one made before 0.16 (images, no setting) keeps its look.
+	useEffect( () => {
+		if (
+			0 === images.length &&
+			undefined === showOpenButton &&
+			undefined === showArrows
+		) {
+			setAttributes( { showOpenButton: true, showArrows: true } );
+		}
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [] );
 
 	const hasImages = images.length > 0;
 	const imageIds = images.map( ( image ) => image.id ).filter( Boolean );

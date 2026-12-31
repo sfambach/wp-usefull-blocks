@@ -27,9 +27,9 @@ describe( 'ub-gallery block metadata', () => {
 		expect( metadata.supports.anchor ).toBe( true );
 	} );
 
-	it( 'shows "Open image" and arrows by default, the caption line only on request', () => {
-		expect( metadata.attributes.showOpenButton.default ).toBe( true );
-		expect( metadata.attributes.showArrows.default ).toBe( true );
+	it( 'keeps old galleries as they were: arrows, "Open image" and caption line only when set', () => {
+		expect( metadata.attributes.showOpenButton.default ).toBeUndefined();
+		expect( metadata.attributes.showArrows.default ).toBeUndefined();
 		expect( metadata.attributes.showFocusCaption.default ).toBe( false );
 	} );
 
