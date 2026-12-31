@@ -30,8 +30,9 @@ $link_target    = isset( $attributes['linkTarget'] ) ? (string) $attributes['lin
 $image_crop     = ! isset( $attributes['imageCrop'] ) || (bool) $attributes['imageCrop'];
 $random_order   = ! empty( $attributes['randomOrder'] );
 $gallery_caption = isset( $attributes['caption'] ) ? wp_kses_post( (string) $attributes['caption'] ) : '';
-$open_button     = ! isset( $attributes['showOpenButton'] ) || (bool) $attributes['showOpenButton'];
-$arrows          = ! isset( $attributes['showArrows'] ) || (bool) $attributes['showArrows'];
+// Unset (galleries made before 0.16) means off, so they look as before; a newly inserted gallery switches both on (edit.js).
+$open_button     = ! empty( $attributes['showOpenButton'] );
+$arrows          = ! empty( $attributes['showArrows'] );
 $focus_caption   = ! empty( $attributes['showFocusCaption'] );
 
 if ( '_blank' !== $link_target ) {

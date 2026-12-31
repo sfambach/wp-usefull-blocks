@@ -50,12 +50,10 @@
 			"default": "lightbox"
 		},
 		"showOpenButton": {
-			"type": "boolean",
-			"default": true
+			"type": "boolean"
 		},
 		"showArrows": {
-			"type": "boolean",
-			"default": true
+			"type": "boolean"
 		},
 		"showFocusCaption": {
 			"type": "boolean",
