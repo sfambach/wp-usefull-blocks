@@ -104,6 +104,153 @@
 		object-fit: cover;
 	}
 
+	/* Arrows, "Open image" and the caption line lie over the focus image. */
+	.ub-gallery__nav {
+		position: absolute;
+		top: 50%;
+		z-index: 1;
+		width: 2rem;
+		height: 2rem;
+		padding: 0;
+		border: 0;
+		border-radius: 999px;
+		background: rgba(255, 255, 255, 0.85);
+		color: #1d2327;
+		font-size: 1.25rem;
+		line-height: 1;
+		text-align: center;
+		cursor: pointer;
+		transform: translateY(-50%);
+	}
+
+	.ub-gallery__nav--previous {
+		left: 0.5rem;
+	}
+
+	.ub-gallery__nav--next {
+		right: 0.5rem;
+	}
+
+	.ub-gallery__open {
+		position: absolute;
+		top: 0.5rem;
+		right: 0.5rem;
+		z-index: 1;
+		display: inline-flex;
+		gap: 0.25rem;
+		align-items: center;
+		padding: 0.3rem 0.75rem;
+		border-radius: 999px;
+		background: #2271b1;
+		color: #fff;
+		font-size: 0.8rem;
+		line-height: 1.4;
+		text-decoration: none;
+	}
+
+	.ub-gallery__open:hover,
+	.ub-gallery__open:focus-visible {
+		background: #135e96;
+		color: #fff;
+	}
+
+	.ub-gallery__nav:focus-visible,
+	.ub-gallery__open:focus-visible {
+		outline: 2px solid var(--ub-gallery-accent);
+		outline-offset: 2px;
+	}
+
+	.ub-gallery__focus-caption {
+		position: absolute;
+		right: 0;
+		bottom: 0;
+		left: 0;
+		margin: 0;
+		padding: 0.25rem 0.5rem;
+		border-radius:
+			0 0 var(--ub-gallery-focus-radius)
+			var(--ub-gallery-focus-radius);
+		background: rgba(0, 0, 0, 0.55);
+		color: #fff;
+		font-size: 0.8rem;
+		line-height: 1.4;
+	}
+
+	.ub-gallery__focus-caption[hidden] {
+		display: none !important;
+	}
+
+	/* Side layout (record heads): the focus image fills the height,
+	   the thumbnails stand in a column to its right. */
+	&.is-side {
+		display: flex;
+		gap: 0.5rem;
+		height: 100%;
+	}
+
+	&.is-side .ub-gallery__focus {
+		flex: 1 1 auto;
+		min-width: 0;
+		height: 100%;
+		margin: 0;
+		border-radius: var(--ub-gallery-focus-radius);
+		background: #f6f7f7;
+	}
+
+	&.is-side .ub-gallery__focus-media,
+	&.is-side .ub-gallery__focus-button {
+		height: 100%;
+	}
+
+	&.is-side .ub-gallery__focus-image {
+		width: 100%;
+		height: 100%;
+		aspect-ratio: auto;
+		object-fit: contain;
+	}
+
+	&.is-side .ub-gallery__thumbs {
+		flex: none;
+		flex-direction: column;
+		width: 4.5rem;
+		overflow-x: hidden;
+		overflow-y: auto;
+	}
+
+	&.is-side .ub-gallery__thumb-item {
+		flex: none;
+		min-width: 0;
+		max-width: none;
+	}
+
+	&.is-side .ub-gallery__thumb {
+		aspect-ratio: 4 / 3;
+	}
+
+	/* Narrow screens (admin breakpoint): the strip goes under the image. */
+	@media (max-width: 782px) {
+
+		&.is-side {
+			flex-direction: column;
+			height: auto;
+		}
+
+		&.is-side .ub-gallery__focus {
+			height: 14rem;
+		}
+
+		&.is-side .ub-gallery__thumbs {
+			flex-direction: row;
+			width: auto;
+			overflow-x: auto;
+			overflow-y: hidden;
+		}
+
+		&.is-side .ub-gallery__thumb-item {
+			width: 4.5rem;
+		}
+	}
+
 	.ub-gallery__lightbox {
 		position: fixed;
 		inset: 0;

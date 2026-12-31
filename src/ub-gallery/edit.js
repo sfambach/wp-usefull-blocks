@@ -113,6 +113,9 @@ export default function Edit( { attributes, setAttributes } ) {
 		imageCrop = true,
 		randomOrder = false,
 		caption = '',
+		showOpenButton = true,
+		showArrows = true,
+		showFocusCaption = false,
 	} = attributes;
 
 	const hasImages = images.length > 0;
@@ -311,6 +314,43 @@ export default function Edit( { attributes, setAttributes } ) {
 						checked={ !! randomOrder }
 						onChange={ ( value ) =>
 							setAttributes( { randomOrder: value } )
+						}
+					/>
+					<ToggleControl
+						__nextHasNoMarginBottom
+						label={ __(
+							'Show "Open image" button',
+							'wp-usefull-blocks'
+						) }
+						help={ __(
+							'Opens the image in full size in a new tab.',
+							'wp-usefull-blocks'
+						) }
+						checked={ !! showOpenButton }
+						onChange={ ( value ) =>
+							setAttributes( { showOpenButton: value } )
+						}
+					/>
+					<ToggleControl
+						__nextHasNoMarginBottom
+						label={ __(
+							'Show previous/next arrows',
+							'wp-usefull-blocks'
+						) }
+						checked={ !! showArrows }
+						onChange={ ( value ) =>
+							setAttributes( { showArrows: value } )
+						}
+					/>
+					<ToggleControl
+						__nextHasNoMarginBottom
+						label={ __(
+							'Show caption and source under the large image',
+							'wp-usefull-blocks'
+						) }
+						checked={ !! showFocusCaption }
+						onChange={ ( value ) =>
+							setAttributes( { showFocusCaption: value } )
 						}
 					/>
 					{ hasLinkTo && LINK_DESTINATION_LIGHTBOX !== linkTo && (

@@ -950,3 +950,39 @@ msgstr "Kategorie-IDs, durch Komma getrennt. Leer: alle Beiträge."
 
 msgid "Section heading"
 msgstr "Abschnittsüberschrift"
+
+#: includes/ub-gallery.php src/ub-gallery/edit.js
+msgid "Previous image"
+msgstr "Vorheriges Bild"
+
+#: includes/ub-gallery.php src/ub-gallery/edit.js
+msgid "Next image"
+msgstr "Nächstes Bild"
+
+#: includes/ub-gallery.php src/ub-gallery/edit.js
+msgid "Open image in full size (new tab)"
+msgstr "Bild in voller Größe öffnen (neuer Tab)"
+
+#: includes/ub-gallery.php src/ub-gallery/edit.js
+msgid "Open image"
+msgstr "Bild öffnen"
+
+#: includes/ub-gallery.php src/ub-gallery/edit.js
+msgid "Source: %s"
+msgstr "Quelle: %s"
+
+#: includes/ub-gallery.php src/ub-gallery/edit.js
+msgid "Show \"Open image\" button"
+msgstr "Knopf «Bild öffnen» zeigen"
+
+#: includes/ub-gallery.php src/ub-gallery/edit.js
+msgid "Opens the image in full size in a new tab."
+msgstr "Öffnet das Bild in voller Größe in einem neuen Tab."
+
+#: includes/ub-gallery.php src/ub-gallery/edit.js
+msgid "Show previous/next arrows"
+msgstr "Pfeile für vorheriges/nächstes Bild zeigen"
+
+#: includes/ub-gallery.php src/ub-gallery/edit.js
+msgid "Show caption and source under the large image"
+msgstr "Bildunterschrift und Quelle unter dem großen Bild zeigen"

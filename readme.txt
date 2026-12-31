@@ -2,7 +2,7 @@
 Contributors:      sfambach
 Tags:              block
 Tested up to:      6.8
-Stable tag:        0.15.0
+Stable tag:        0.16.0
 License:           GPL-2.0-or-later
 License URI:       https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -97,6 +97,10 @@ directory take precedence. For example, `/assets/screenshot-1.png` would win ove
 2. This is the second screen shot
 
 == Changelog ==
+
+= 0.16.0 =
+* UB Gallery: previous/next arrows and an "Open image" button (full size, new tab) on the large image; optional caption and source line under it.
+* Shared gallery for other plugins: filter `wp_usefull_blocks_gallery_html` draws the same gallery anywhere (used by the Taxmod record head). Without an answer the caller keeps its own drawing.
 
 = 0.15.0 =
 * Shop notice: own section heading (setting "Section heading", default "Post Scriptum", H2). If the post ends with a log section (last heading followed only by the Change Log), heading and box go before the log instead of under it.

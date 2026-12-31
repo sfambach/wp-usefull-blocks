@@ -27,6 +27,23 @@ describe( 'ub-gallery block metadata', () => {
 		expect( metadata.supports.anchor ).toBe( true );
 	} );
 
+	it( 'shows "Open image" and arrows by default, the caption line only on request', () => {
+		expect( metadata.attributes.showOpenButton.default ).toBe( true );
+		expect( metadata.attributes.showArrows.default ).toBe( true );
+		expect( metadata.attributes.showFocusCaption.default ).toBe( false );
+	} );
+
+	it( 'offers the shared gallery to other plugins through a filter', () => {
+		const helpers = fs.readFileSync(
+			path.join( __dirname, '../../../includes/ub-gallery.php' ),
+			'utf8'
+		);
+
+		expect( helpers ).toContain(
+			"add_filter( 'wp_usefull_blocks_gallery_html'"
+		);
+	} );
+
 	it( 'registers as a dynamic block (save returns null)', () => {
 		const indexSource = fs.readFileSync(
 			path.join( __dirname, '../index.js' ),
