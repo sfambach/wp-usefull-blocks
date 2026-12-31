@@ -160,17 +160,15 @@
 		outline-offset: 2px;
 	}
 
+	/* Stefan 2026-12-31: the caption stands in its own bar under the image
+	   and covers nothing of it. */
 	.ub-gallery__focus-caption {
-		position: absolute;
-		right: 0;
-		bottom: 0;
-		left: 0;
 		margin: 0;
 		padding: 0.25rem 0.5rem;
 		border-radius:
 			0 0 var(--ub-gallery-focus-radius)
 			var(--ub-gallery-focus-radius);
-		background: rgba(0, 0, 0, 0.55);
+		background: #1d2327;
 		color: #fff;
 		font-size: 0.8rem;
 		line-height: 1.4;
@@ -189,7 +187,9 @@
 	}
 
 	&.is-side .ub-gallery__focus {
+		display: flex;
 		flex: 1 1 auto;
+		flex-direction: column;
 		min-width: 0;
 		height: 100%;
 		margin: 0;
@@ -199,7 +199,8 @@
 
 	&.is-side .ub-gallery__focus-media,
 	&.is-side .ub-gallery__focus-button {
-		height: 100%;
+		flex: 1 1 auto;
+		min-height: 0;
 	}
 
 	&.is-side .ub-gallery__focus-image {
@@ -236,6 +237,12 @@
 		}
 
 		&.is-side .ub-gallery__focus {
+			height: auto;
+		}
+
+		&.is-side .ub-gallery__focus-media,
+		&.is-side .ub-gallery__focus-button {
+			flex: none;
 			height: 14rem;
 		}
 
