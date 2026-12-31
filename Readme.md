@@ -41,7 +41,7 @@ readme.txt                     # WordPress.org plugin readme
 
 | Block | Name | Notes |
 | --- | --- | --- |
-| **UB Gallery** | `wp-usefull-blocks/ub-gallery` | Focus image + thumbnail strip; click = lightbox / media link / none |
+| **UB Gallery** | `wp-usefull-blocks/ub-gallery` | Focus image + thumbnail strip, previous/next arrows, "Open image" (full size, new tab); click = lightbox / media link / none; optional caption + source line |
 | **UB Timeline** | `wp-usefull-blocks/ub-timeline` | Title/description entries; click title to expand; vertical or horizontal |
 | **UB FAQ** | `wp-usefull-blocks/ub-faq` | Question/answer accordion; independent toggles |
 | **UB Reading Time** | `wp-usefull-blocks/ub-reading-time` | Estimated minutes from this post’s word count |
@@ -92,6 +92,24 @@ Common commands:
 The block assets must be built (`npm run build`) before the block appears in WordPress.
 Then run a local WordPress instance with this plugin activated using
 [`@wp-now/wp-now`](https://www.npmjs.com/package/@wp-now/wp-now) (no Docker required):
+
+### Shared gallery for other plugins
+
+The gallery is also available outside the block. Another plugin (e.g. the Taxmod record head) asks for it with a filter and keeps
+its own drawing when the answer stays empty, so neither plugin depends on the other:
+
+```php
+$html = (string) apply_filters( 'wp_usefull_blocks_gallery_html', '', $attachment_ids, array(
+	'layout'      => 'side',   // 'side' (strip right of the image) or 'below'
+	'link_to'     => 'media',  // media | attachment | lightbox | none
+	'link_target' => '_blank',
+) );
+if ( '' === $html ) {
+	// WP Usefull Blocks missing or too old: draw your own.
+}
+```
+
+The block's stylesheet and view module are enqueued by the filter. Caption, alt text and media credit come from the attachments.
 
 ```bash
 npm run build

@@ -21,6 +21,11 @@ function syncFocusFromSelection( context ) {
 	context.focusFullUrl = image.fullUrl || image.url || '';
 	context.focusCaption = image.caption || '';
 	context.hasFocusCaption = Boolean( image.caption );
+	context.focusLine = [ image.caption, image.credit ]
+		.map( ( part ) => ( part || '' ).trim() )
+		.filter( Boolean )
+		.join( ' · ' );
+	context.hasFocusLine = Boolean( context.focusLine );
 
 	if ( 'attachment' === context.linkTo ) {
 		context.focusHref =
@@ -28,6 +33,26 @@ function syncFocusFromSelection( context ) {
 	} else {
 		context.focusHref = image.fullUrl || image.url || '';
 	}
+}
+
+/**
+ * Move the focus by one image, wrapping around at either end.
+ *
+ * @param {Object} context Interactivity context.
+ * @param {number} by      -1 for the previous image, 1 for the next.
+ */
+function step( context, by ) {
+	const count = ( context.images || [] ).length;
+
+	if ( count < 2 ) {
+		return;
+	}
+
+	context.selectedIndex =
+		( ( ( ( Number( context.selectedIndex ) || 0 ) + by ) % count ) +
+			count ) %
+		count;
+	syncFocusFromSelection( context );
 }
 
 store( 'wp-usefull-blocks/ub-gallery', {
@@ -50,6 +75,12 @@ store( 'wp-usefull-blocks/ub-gallery', {
 
 			context.selectedIndex = thumbIndex;
 			syncFocusFromSelection( context );
+		},
+		showPrevious() {
+			step( getContext(), -1 );
+		},
+		showNext() {
+			step( getContext(), 1 );
 		},
 		openLightbox() {
 			const context = getContext();
