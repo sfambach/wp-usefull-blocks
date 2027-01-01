@@ -2,7 +2,7 @@
 Contributors:      sfambach
 Tags:              block
 Tested up to:      6.8
-Stable tag:        0.16.2
+Stable tag:        0.16.3
 License:           GPL-2.0-or-later
 License URI:       https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -97,6 +97,9 @@ directory take precedence. For example, `/assets/screenshot-1.png` would win ove
 2. This is the second screen shot
 
 == Changelog ==
+
+= 0.16.3 =
+* Shared gallery, side layout (Taxmod record head): a small box of fixed size (10rem high, 4:3), the image whole inside it; the size no longer changes from image to image.
 
 = 0.16.2 =
 * UB Gallery: caption and source stand in their own bar under the large image instead of covering it.
