@@ -178,12 +178,12 @@
 		display: none !important;
 	}
 
-	/* Side layout (record heads): a small box of fixed size (Stefan
-	   2027-01-01 «Bilder in den Kasten bitte kleiner»), the image whole
-	   inside it, the caption bar under it, the thumbnails to its right.
-	   The size stays the same from image to image, so nothing jumps. */
+	/* Side layout (record heads): a box of fixed size, the image whole
+	   inside it (4:3), the caption bar under it, the thumbnails to its
+	   right. The caller sets the width with --ub-gallery-side-width
+	   (Taxmod: a quarter of the page, Stefan 2027-01-02); the size stays
+	   the same from image to image, so nothing jumps. */
 	&.is-side {
-		--ub-gallery-side-height: 10rem;
 		display: flex;
 		gap: 0.5rem;
 		align-items: flex-start;
@@ -191,7 +191,7 @@
 
 	&.is-side .ub-gallery__focus {
 		flex: none;
-		width: calc(var(--ub-gallery-side-height) * 4 / 3);
+		width: var(--ub-gallery-side-width, 13.5rem);
 		max-width: 100%;
 		margin: 0;
 		border-radius: var(--ub-gallery-focus-radius);
@@ -200,8 +200,8 @@
 
 	&.is-side .ub-gallery__focus-image {
 		width: 100%;
-		height: var(--ub-gallery-side-height);
-		aspect-ratio: auto;
+		height: auto;
+		aspect-ratio: 4 / 3;
 		object-fit: contain;
 	}
 
@@ -209,7 +209,7 @@
 		flex: none;
 		flex-direction: column;
 		width: 4.5rem;
-		max-height: var(--ub-gallery-side-height);
+		max-height: calc(var(--ub-gallery-side-width, 13.5rem) * 3 / 4);
 		overflow-x: hidden;
 		overflow-y: auto;
 	}

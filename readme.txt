@@ -2,7 +2,7 @@
 Contributors:      sfambach
 Tags:              block
 Tested up to:      6.8
-Stable tag:        0.16.4
+Stable tag:        0.16.5
 License:           GPL-2.0-or-later
 License URI:       https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -97,6 +97,9 @@ directory take precedence. For example, `/assets/screenshot-1.png` would win ove
 2. This is the second screen shot
 
 == Changelog ==
+
+= 0.16.5 =
+* Shared gallery, side layout: the box width is set by the caller with `--ub-gallery-side-width` (default 13.5rem), the image 4:3 inside it; the Taxmod record head uses a quarter of the page.
 
 = 0.16.4 =
 * UB Gallery: block version raised, so browsers and caches load the new gallery stylesheet (it was still asked for as ?ver=0.3.0 and old copies showed the image far too large).
