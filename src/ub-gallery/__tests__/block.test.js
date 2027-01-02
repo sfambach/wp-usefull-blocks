@@ -44,6 +44,10 @@ describe( 'ub-gallery block metadata', () => {
 		);
 	} );
 
+	it( 'raises the block version with the side layout of 0.16.3 (asset ?ver= for caches)', () => {
+		expect( metadata.version ).not.toBe( '0.3.0' );
+	} );
+
 	it( 'registers as a dynamic block (save returns null)', () => {
 		const indexSource = fs.readFileSync(
 			path.join( __dirname, '../index.js' ),
